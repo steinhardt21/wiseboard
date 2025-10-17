@@ -2,20 +2,24 @@
 
 import { useState, useCallback } from 'react';
 import { ReactFlow, applyNodeChanges, applyEdgeChanges, addEdge, ColorMode, Background, Controls, BackgroundVariant } from '@xyflow/react';
-import '@xyflow/react/dist/style.css';
 import { useTheme } from 'next-themes';
+
+import '@xyflow/react/dist/style.css';
 import { useMounted } from '@/hooks/use-mounted';
 import { QuestionNode } from './custom-nodes/question-node';
+import { XNode } from './custom-nodes/x-node';
 
 const initialNodes = [
     { id: 'n1', position: { x: 0, y: 0 }, data: { label: 'Node 1' }, type: 'question' },
     { id: 'n2', position: { x: 0, y: 100 }, data: { label: 'Node 2' }, type: 'question' },
+    { id: 'n3', position: { x: 0, y: 200 }, data: { label: 'Node 3' }, type: 'x' },
 ];
 const initialEdges = [{ id: 'n1-n2', source: 'n1', target: 'n2' }];
 
 
 const nodeTypes = {
     question: QuestionNode,
+    x: XNode,
   };
 
 export default function Board() {
