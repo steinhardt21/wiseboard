@@ -5,18 +5,20 @@ import { ReactFlow, applyNodeChanges, applyEdgeChanges, addEdge, ColorMode, Back
 import '@xyflow/react/dist/style.css';
 import { useTheme } from 'next-themes';
 import { useMounted } from '@/hooks/use-mounted';
+import { QuestionNode } from './custom-nodes/question-node';
 
 const initialNodes = [
-    { id: 'n1', position: { x: 0, y: 0 }, data: { label: 'Node 1' } },
-    { id: 'n2', position: { x: 0, y: 100 }, data: { label: 'Node 2' } },
+    { id: 'n1', position: { x: 0, y: 0 }, data: { label: 'Node 1' }, type: 'question' },
+    { id: 'n2', position: { x: 0, y: 100 }, data: { label: 'Node 2' }, type: 'question' },
 ];
 const initialEdges = [{ id: 'n1-n2', source: 'n1', target: 'n2' }];
 
-type BoardProps = {
-    initialTheme?: string;
-}
 
-export default function Board( { initialTheme }: BoardProps ) {
+const nodeTypes = {
+    question: QuestionNode,
+  };
+
+export default function Board() {
     const { theme } = useTheme();
     const mounted = useMounted();
     const [nodes, setNodes] = useState(initialNodes);
@@ -64,6 +66,7 @@ export default function Board( { initialTheme }: BoardProps ) {
                 colorMode={theme as ColorMode}
                 deleteKeyCode={["Backspace", "Delete"]}
                 fitView
+                nodeTypes={nodeTypes}
                 zoomOnDoubleClick={false}
                 minZoom={0.1}
                 maxZoom={2}
@@ -71,7 +74,7 @@ export default function Board( { initialTheme }: BoardProps ) {
             >
                 <Controls />
                 <Background variant={BackgroundVariant.Dots}
-                    gap={16}
+                    gap={7}
                     size={1}
                     color="#94a3b8"
                     style={{ opacity: 0.4 }} />
