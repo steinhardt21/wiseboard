@@ -1,5 +1,5 @@
 import { v } from "convex/values";
-import { mutation } from "./_generated/server";
+import { mutation, query } from "./_generated/server";
 
 
 export const createX = mutation({
@@ -29,3 +29,13 @@ export const createX = mutation({
         });
     },
 });
+
+export const getRecentX = query({
+    args: {},
+    handler: async (ctx, args) => {
+        return await ctx.db
+            .query('x')
+            .order('desc')
+            .collect();
+    },
+}); 
