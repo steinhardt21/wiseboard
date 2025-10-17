@@ -144,3 +144,91 @@
     --sidebar-ring: oklch(0.439 0 0);
   }
 }
+
+/* Hide React Flow node selection border - comprehensive approach */
+.react-flow__node.selected,
+.react-flow__node.selected:focus,
+.react-flow__node.selected:focus-visible,
+.react-flow__node-question.selected,
+.react-flow__node-x.selected {
+  outline: none !important;
+  box-shadow: none !important;
+  border: none !important;
+}
+
+.react-flow__node.selected::after,
+.react-flow__node.selected::before {
+  display: none !important;
+}
+
+/* Hide any selection indicators */
+.react-flow__node[data-selected="true"],
+.react-flow__node.selectable.selected {
+  outline: 0 !important;
+  box-shadow: 0 0 0 0 transparent !important;
+}
+
+/* Override React Flow's default selection styles */
+.react-flow .react-flow__node.selected {
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+/* Hide focus ring */
+.react-flow__node:focus {
+  outline: none !important;
+}
+
+/* Override React Flow CSS variables for selection */
+.react-flow {
+  --rf-node-color-selected: transparent !important;
+  --rf-node-border-selected: transparent !important;
+}
+
+/* More aggressive selection hiding */
+.react-flow__node.selected,
+.react-flow__node[aria-selected="true"] {
+  outline: 0 !important;
+  box-shadow: 0 0 0 0 transparent !important;
+  border-color: transparent !important;
+}
+
+/* Hide any blue outline or border */
+.react-flow__node {
+  outline: none !important;
+}
+
+.react-flow__node.selected {
+  outline: none !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+/* Hide NodeResizer border/frame but keep handles functional */
+.react-flow__resize-control {
+  border: none !important;
+  background: transparent !important;
+}
+
+.react-flow__resize-control-line {
+  border: none !important;
+  background: transparent !important;
+  opacity: 0 !important;
+}
+
+/* Hide the resize border/frame */
+.react-flow__node .react-flow__resize-control {
+  border: none !important;
+  outline: none !important;
+}
+
+/* Keep resize handles visible but hide the connecting lines */
+.react-flow__resize-control-handle {
+  background: rgba(59, 130, 246, 0.8) !important;
+  border: 1px solid white !important;
+  opacity: 1 !important;
+}
+
+.react-flow__resize-control-handle:hover {
+  background: rgb(59, 130, 246) !important;
+}

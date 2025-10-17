@@ -1,13 +1,12 @@
 "use client"
 
-import { useState, useRef, useEffect } from "react"
+import { useState, useRef, useEffect, memo } from "react"
+import { NodeResizer, Handle, Position, type NodeProps } from "@xyflow/react"
 import { Textarea } from "@/components/ui/textarea"
 import { Button } from "@/components/ui/button"
 
-export function QuestionNode() {
-  const [content, setContent] = useState(
-    `What is the capital of France?`,
-  )
+function QuestionNodeComponent({ data, selected }: NodeProps) {
+  const [content, setContent] = useState<string>(String(data?.label || `What is the capital of France?`))
   const textareaRef = useRef<HTMLTextAreaElement>(null)
 
   useEffect(() => {
@@ -18,7 +17,11 @@ export function QuestionNode() {
   }, [content])
 
   return (
-    <div className="note flex w-[600px] select-none flex-col rounded-xl border border-border/50 bg-card/95 shadow-2xl backdrop-blur-sm">
+    <>
+      <NodeResizer minWidth={400} minHeight={300} maxWidth={1200} maxHeight={800} isVisible={selected} />
+      <Handle type="target" position={Position.Left} />
+      <Handle type="source" position={Position.Right} />
+      <div className="note flex w-full h-full select-none flex-col rounded-xl border border-border/50 bg-card/95 shadow-2xl backdrop-blur-sm">
       {/* Header */}
       <div className="note-header flex h-12 items-center justify-between rounded-t-xl border-b border-border/30 px-4">
         {/* Window controls - left dot */}
@@ -65,5 +68,8 @@ export function QuestionNode() {
         </Button>
       </div>
     </div>
+    </>
   )
 }
+
+export const QuestionNode = memo(QuestionNodeComponent)

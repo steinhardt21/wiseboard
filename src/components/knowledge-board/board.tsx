@@ -10,9 +10,28 @@ import { QuestionNode } from './custom-nodes/question-node';
 import { XNode } from './custom-nodes/x-node';
 
 const initialNodes = [
-    { id: 'n1', position: { x: 0, y: 0 }, data: { label: 'Node 1' }, type: 'question' },
-    { id: 'n2', position: { x: 0, y: 100 }, data: { label: 'Node 2' }, type: 'question' },
-    { id: 'n3', position: { x: 0, y: 200 }, data: { label: 'Node 3', x_id: '1979202064237334808' }, type: 'x' },
+    { 
+        id: 'n1', 
+        position: { x: 0, y: 0 }, 
+        data: { label: 'Node 1' }, 
+        type: 'question', 
+        style: { width: 600, height: 300 },
+        resizable: true
+    },
+    { 
+        id: 'n2', 
+        position: { x: 0, y: 400 }, 
+        data: { label: 'Node 2' }, 
+        type: 'question', 
+        style: { width: 600, height: 300 },
+        resizable: true
+    },
+    { 
+        id: 'n3', 
+        position: { x: 0, y: 800 }, 
+        data: { label: 'Node 3', x_id: '1979202064237334808' }, 
+        type: 'x' 
+    },
 ];
 const initialEdges = [{ id: 'n1-n2', source: 'n1', target: 'n2' }];
 
@@ -65,12 +84,17 @@ export default function Board({ children }: { children: React.ReactNode }) {
             y: event.clientY,
         });
 
-        const newNode = {
+        const newNode: any = {
             id: getId(),
             type,
             position,
             data: data ? JSON.parse(data) : { label: `${type} node` },
         };
+
+        if (type === 'question') {
+            newNode.style = { width: 600, height: 300 };
+            newNode.resizable = true;
+        }
 
         setNodes((nds) => nds.concat(newNode));
     }, [reactFlowInstance]);
@@ -117,6 +141,9 @@ export default function Board({ children }: { children: React.ReactNode }) {
                     minZoom={0.1}
                     maxZoom={2}
                     preventScrolling={false}
+                    nodesDraggable={true}
+                    nodesConnectable={true}
+                    elementsSelectable={true}
                 >
                     <Controls />
                     <Background variant={BackgroundVariant.Dots}
