@@ -15,7 +15,6 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    console.log('x_post_ids', x_post_ids)
 
     // Fetch all X posts from Convex
     const allXPosts = await fetchQuery(api.x.getXByIds, { x_ids: x_post_ids })

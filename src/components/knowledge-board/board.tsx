@@ -1,7 +1,7 @@
 "use client"
 
 import { useState, useCallback, DragEvent } from 'react';
-import { ReactFlow, applyNodeChanges, applyEdgeChanges, addEdge, ColorMode, Background, Controls, BackgroundVariant, ReactFlowProvider, ReactFlowInstance, MiniMap } from '@xyflow/react';
+import { ReactFlow, applyNodeChanges, applyEdgeChanges, addEdge, ColorMode, Background, Controls, BackgroundVariant, ReactFlowProvider, ReactFlowInstance, MiniMap, getConnectedEdges, getIncomers, getOutgoers } from '@xyflow/react';
 import { useTheme } from 'next-themes';
 
 import '@xyflow/react/dist/style.css';
@@ -58,6 +58,30 @@ export default function Board({ children }: { children: React.ReactNode }) {
     const onConnect = useCallback(
         (params) => setEdges((edgesSnapshot) => addEdge(params, edgesSnapshot)),
         [],
+    );
+
+    const onNodesDelete = useCallback(
+        (deleted) => {
+            setEdges((edges) => {
+                const remainingEdges = edges.filter((edge) => !deleted.find((node) => node.id === edge.source || node.id === edge.target));
+                
+                const reconnectEdges = deleted.flatMap((node) => {
+                    const incomers = getIncomers(node, nodes, edges);
+                    const outgoers = getOutgoers(node, nodes, edges);
+                    
+                    return incomers.flatMap(({ id: source }) =>
+                        outgoers.map(({ id: target }) => ({
+                            id: `${source}-${target}`,
+                            source,
+                            target,
+                        }))
+                    );
+                });
+                
+                return [...remainingEdges, ...reconnectEdges];
+            });
+        },
+        [nodes, edges]
     );
 
     const onDragOver = useCallback((event: DragEvent) => {
@@ -170,6 +194,7 @@ export default function Board({ children }: { children: React.ReactNode }) {
                     onNodesChange={onNodesChange}
                     onEdgesChange={onEdgesChange}
                     onConnect={onConnect}
+                    onNodesDelete={onNodesDelete}
                     onInit={onInit}
                     onDrop={onDrop}
                     onDragOver={onDragOver}
