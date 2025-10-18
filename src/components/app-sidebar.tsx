@@ -15,6 +15,7 @@ import {
 } from "@/components/ui/sidebar"
 import { ModeToggle } from "./mode-toggle"
 import { Separator } from "@/components/ui/separator"
+import { DraggableDigestNode } from "./draggable-digest-node"
 
 
 
@@ -58,6 +59,17 @@ export function AppSidebar() {
                         </SidebarMenu>
                     </SidebarGroupContent>
                 </SidebarGroup>
+                <Separator className="mb-2" />
+                
+                <SidebarGroup>
+                    <SidebarGroupLabel>Nodes</SidebarGroupLabel>
+                    <SidebarGroupContent>
+                        <SidebarMenu>
+                            <DraggableDigestNode />
+                        </SidebarMenu>
+                    </SidebarGroupContent>
+                </SidebarGroup>
+
             </SidebarContent>
             <SidebarFooter>
                 <Separator className="mb-2" />

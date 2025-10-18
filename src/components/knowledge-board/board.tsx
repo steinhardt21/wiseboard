@@ -8,6 +8,7 @@ import '@xyflow/react/dist/style.css';
 import { useMounted } from '@/hooks/use-mounted';
 import { QuestionNode } from './custom-nodes/question-node';
 import { XNode } from './custom-nodes/x-node';
+import { DigestNode } from './custom-nodes/digest-nodes';
 
 const initialNodes = [];
 const initialEdges = [{ id: 'n1-n2', source: 'n1', target: 'n2' }];
@@ -16,6 +17,7 @@ const initialEdges = [{ id: 'n1-n2', source: 'n1', target: 'n2' }];
 const nodeTypes = {
     question: QuestionNode,
     x: XNode,
+    digest: DigestNode,
 };
 
 let id = 0;
@@ -86,7 +88,10 @@ export default function Board({ children }: { children: React.ReactNode }) {
         };
 
         if (type === 'question') {
-            newNode.style = { width: 600, height: 300 };
+            newNode.style = { width: 300, height: 300 };
+            newNode.resizable = true;
+        } else if (type === 'digest') {
+            newNode.style = { width: 300, height: 300 };
             newNode.resizable = true;
         }
 
@@ -103,11 +108,21 @@ export default function Board({ children }: { children: React.ReactNode }) {
             if (event.target instanceof HTMLElement && event.target.classList.contains('react-flow__pane')) {
                 const { clientX, clientY } = event;
                 const position = rfInstance?.screenToFlowPosition({ x: clientX, y: clientY }) || { x: 0, y: 0 };
+                
+                // Determine node type based on modifier keys
+                let nodeType = 'question'; // default
+                let nodeLabel = `Question ${nodes.length + 1}`;
+                
+                if (event.shiftKey) {
+                    nodeType = 'digest';
+                    nodeLabel = `Digest ${nodes.length + 1}`;
+                }
+                
                 const newNode = {
                     id: `${nodes.length + 1}`,
                     position,
-                    data: { label: `Node ${nodes.length + 1}` },
-                    type: 'question',
+                    data: { label: nodeLabel },
+                    type: nodeType,
                     style: { width: 600, height: 300 },
                     resizable: true
                 };
