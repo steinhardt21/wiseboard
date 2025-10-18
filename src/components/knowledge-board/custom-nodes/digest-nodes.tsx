@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, memo, useCallback } from "react"
+import { useState, memo, useCallback, useEffect, useRef } from "react"
 import { NodeResizer, Handle, Position, type NodeProps, useReactFlow } from "@xyflow/react"
 import { Button } from "@/components/ui/button"
 import { toast } from "sonner"
@@ -9,7 +9,10 @@ import { Sparkles, Hash, Star } from "lucide-react"
 function DigestNodeComponent({ data, selected, id }: NodeProps) {
   const [isGenerating, setIsGenerating] = useState(false)
   const [digestContent, setDigestContent] = useState<string>("")
+  const [streamingContent, setStreamingContent] = useState<string>("")
+  const [isStreaming, setIsStreaming] = useState(false)
   const { getNodes, getEdges } = useReactFlow()
+  const streamIntervalRef = useRef<NodeJS.Timeout | null>(null)
 
   // Function to collect X post IDs from connected question nodes
   const getConnectedXPostIds = useCallback(() => {
@@ -40,6 +43,47 @@ function DigestNodeComponent({ data, selected, id }: NodeProps) {
     return [...new Set(xPostIds)] // Remove duplicates
   }, [id, getNodes, getEdges])
 
+  // Function to simulate streaming text effect
+  const streamText = useCallback((text: string) => {
+    // Clear any existing interval
+    if (streamIntervalRef.current) {
+      clearInterval(streamIntervalRef.current)
+    }
+    
+    setIsStreaming(true)
+    setStreamingContent("")
+    
+    const words = text.split(' ')
+    let currentIndex = 0
+    
+    streamIntervalRef.current = setInterval(() => {
+      if (currentIndex < words.length) {
+        setStreamingContent(prev => {
+          const newContent = currentIndex === 0 ? words[0] : prev + ' ' + words[currentIndex]
+          return newContent
+        })
+        currentIndex++
+      } else {
+        if (streamIntervalRef.current) {
+          clearInterval(streamIntervalRef.current)
+          streamIntervalRef.current = null
+        }
+        setIsStreaming(false)
+        setDigestContent(text)
+        setStreamingContent("")
+      }
+    }, 100) // Adjust speed here (100ms per word)
+  }, [])
+
+  // Cleanup effect
+  useEffect(() => {
+    return () => {
+      if (streamIntervalRef.current) {
+        clearInterval(streamIntervalRef.current)
+      }
+    }
+  }, [])
+
   const handleGenerate = async () => {
     const xPostIds = getConnectedXPostIds()
     
@@ -51,6 +95,10 @@ function DigestNodeComponent({ data, selected, id }: NodeProps) {
     }
     
     setIsGenerating(true)
+    setDigestContent("") // Clear existing content
+    setStreamingContent("") // Clear streaming content
+    setIsStreaming(false) // Stop any existing streaming
+    
     const loadingToast = toast.loading("Creating digest...", {
       description: `Processing ${xPostIds.length} X post${xPostIds.length > 1 ? 's' : ''}`
     })
@@ -71,11 +119,12 @@ function DigestNodeComponent({ data, selected, id }: NodeProps) {
       const data = await response.json()
       
       if (data.digest) {
-        setDigestContent(data.digest)
         toast.dismiss(loadingToast)
         toast.success("Digest created successfully!", {
           description: "Your content summary is ready"
         })
+        // Start streaming the text
+        streamText(data.digest)
       } else {
         throw new Error('No digest content received')
       }
@@ -157,11 +206,14 @@ function DigestNodeComponent({ data, selected, id }: NodeProps) {
         </div>
 
         {/* Content Area */}
-        <div className="flex-1 p-6">
-          {digestContent ? (
-            <div className="prose prose-sm max-w-none">
-              <div className="whitespace-pre-wrap text-sm leading-relaxed text-foreground">
-                {digestContent}
+        <div className="flex-1 p-6 overflow-hidden">
+          {(digestContent || streamingContent) ? (
+            <div className="h-full overflow-y-auto scrollbar-thin scrollbar-thumb-muted-foreground/20 scrollbar-track-transparent hover:scrollbar-thumb-muted-foreground/40 pr-2">
+              <div className="break-words text-sm leading-relaxed text-foreground">
+                {streamingContent || digestContent}
+                {isStreaming && (
+                  <span className="inline-block w-2 h-5 bg-blue-500 ml-1 animate-pulse" />
+                )}
               </div>
             </div>
           ) : (
@@ -184,10 +236,12 @@ function DigestNodeComponent({ data, selected, id }: NodeProps) {
             size="sm"
             className="h-auto gap-2 bg-blue-500 px-4 py-2 text-white hover:bg-blue-600"
             onClick={handleGenerate}
-            disabled={isGenerating}
+            disabled={isGenerating || isStreaming}
           >
-            <Sparkles className="h-4 w-4" />
-            <span>{isGenerating ? 'Generating...' : 'Generate'}</span>
+            <Sparkles className={`h-4 w-4 ${(isGenerating || isStreaming) ? 'animate-spin' : ''}`} />
+            <span>
+              {isGenerating ? 'Generating...' : isStreaming ? 'Writing...' : 'Generate'}
+            </span>
           </Button>
         </div>
       </div>

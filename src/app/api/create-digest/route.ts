@@ -15,15 +15,12 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    // Fetch all X posts from Convex
-    const allXPosts = await fetchQuery(api.x.getRecentX)
-    
-    // Filter to get only the requested X posts
-    const requestedXPosts = allXPosts.filter((post: Doc<"x">) => 
-      x_post_ids.includes(post.x_id)
-    )
+    console.log('x_post_ids', x_post_ids)
 
-    if (requestedXPosts.length === 0) {
+    // Fetch all X posts from Convex
+    const allXPosts = await fetchQuery(api.x.getXByIds, { x_ids: x_post_ids })
+
+    if (allXPosts.length === 0) {
       return NextResponse.json(
         { error: 'No matching X posts found' },
         { status: 404 }
@@ -31,7 +28,7 @@ export async function POST(request: NextRequest) {
     }
 
     // Prepare X posts for digest generation
-    const preparedXPosts = prepareXPostsForDigest(requestedXPosts)
+    const preparedXPosts = prepareXPostsForDigest(allXPosts)
     
     // Generate digest using AI
     const digest = await createDigest(preparedXPosts)

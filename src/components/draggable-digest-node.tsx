@@ -22,8 +22,8 @@ export function DraggableDigestNode() {
                         <Hash className="h-4 w-4" />
                     </div>
                     <div className="text-left">
-                        <div className="font-medium text-sm text-foreground">Title Generator</div>
-                        <div className="text-xs text-muted-foreground">Create engaging titles</div>
+                        <div className="font-medium text-sm text-foreground">Digest Generator</div>
+                        <div className="text-xs text-muted-foreground">Create engaging digests</div>
                     </div>
                 </div>
             </div>

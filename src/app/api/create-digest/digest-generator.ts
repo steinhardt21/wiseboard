@@ -11,7 +11,7 @@ export async function createDigest(xPosts: PreparedXPost[]): Promise<string> {
     messages: [
       {
         role: 'user',
-        content: `Create a comprehensive digest of these ${xPosts.length} X posts. Focus on key insights, themes, and actionable takeaways.`
+        content: `Create a comprehensive digest of these ${xPosts.length} X posts of maximum 200 words (hard limit). Focus on key insights, themes, and actionable takeaways.`
       }
     ]
   })
