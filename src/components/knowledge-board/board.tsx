@@ -9,14 +9,7 @@ import { useMounted } from '@/hooks/use-mounted';
 import { QuestionNode } from './custom-nodes/question-node';
 import { XNode } from './custom-nodes/x-node';
 
-const initialNodes = [
-    {
-        id: 'n3',
-        position: { x: 0, y: 800 },
-        data: { label: 'Node 3', x_id: '1979202064237334808' },
-        type: 'x'
-    },
-];
+const initialNodes = [];
 const initialEdges = [{ id: 'n1-n2', source: 'n1', target: 'n2' }];
 
 
@@ -148,17 +141,13 @@ export default function Board({ children }: { children: React.ReactNode }) {
                 <ReactFlow
                     nodes={nodes}
                     edges={edges.map((edge: any) => {
-                        // Check if this edge is from a transcription node
-                        const sourceNode = nodes.find((n: any) => n.id === edge.source);
-                        const isTranscriptionEdge = sourceNode?.type === 'transcription';
-
                         return {
                             ...edge,
                             animated: enableEdgeAnimations && !isDragging, // ← ANIMATION CONTROL
                             style: {
-                                stroke: isTranscriptionEdge ? '#a855f7' : '#6366f1',
-                                strokeWidth: isTranscriptionEdge ? 3 : 2,
-                                strokeOpacity: isTranscriptionEdge ? 0.7 : 0.5
+                                stroke: '#6366f1',
+                                strokeWidth: 2,
+                                strokeOpacity: 0.5
                             }
                             // markerEnd removed - no arrowhead
                         };

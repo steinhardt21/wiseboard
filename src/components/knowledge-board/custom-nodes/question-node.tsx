@@ -19,27 +19,38 @@ function QuestionNodeComponent({ data, selected, id }: NodeProps) {
   }, [content])
 
   const createXNode = useCallback((x_id: string, index: number) => {
-    const currentNode = getNode(id!)
-    const position = currentNode?.position || { x: 0, y: 0 }
-    
-    const newNode: Node = {
-      id: `x-${id}-${x_id}-${Date.now()}`,
-      type: 'x',
-      position: { 
-        x: position.x + 700, 
-        y: position.y + (index * 400) 
-      },
-      data: { x_id },
+    try {
+      const currentNode = getNode(id!)
+      if (!currentNode) {
+        return null
+      }
+      
+      const position = currentNode.position || { x: 0, y: 0 }
+      
+      const newNode: Node = {
+        id: `x-${id}-${x_id}-${Date.now()}`,
+        type: 'x',
+        position: { 
+          x: position.x + 700, 
+          y: position.y + (index * 400) 
+        },
+        data: { x_id },
+      }
+
+      addNodes(newNode)
+      
+      const edge = { 
+        id: `edge-${id}-${newNode.id}`, 
+        source: id!, 
+        target: newNode.id 
+      }
+      addEdges(edge)
+
+      return newNode.id
+    } catch (error) {
+      console.error('Error creating X node:', error)
+      return null
     }
-
-    addNodes(newNode)
-    addEdges({ 
-      id: `edge-${id}-${newNode.id}`, 
-      source: id!, 
-      target: newNode.id 
-    })
-
-    return newNode.id
   }, [id, addNodes, addEdges, getNode])
 
   const handleGenerate = async () => {
@@ -55,17 +66,15 @@ function QuestionNodeComponent({ data, selected, id }: NodeProps) {
         body: JSON.stringify({ question: content }),
       })
 
-      if (!response.ok) {
-        throw new Error('Failed to search X posts')
-      }
-
-      const { results } = await response.json()
-      console.log('Search results:', results)
+      
+      const data = await response.json()
       
       // Create X nodes for each result
-      results.forEach((result: { x_id: string }, index: number) => {
-        createXNode(result.x_id, index)
-      })
+      if (data.results && Array.isArray(data.results)) {
+        data.results.forEach((result: { x_id: string }, index: number) => {
+          createXNode(result.x_id, index)
+        })
+      }
       
     } catch (error) {
       console.error('Error generating:', error)
