@@ -19,23 +19,54 @@ function QuestionNodeComponent({ data, selected }: NodeProps) {
   return (
     <>
       <NodeResizer minWidth={400} minHeight={300} maxWidth={1200} maxHeight={800} isVisible={selected} />
-      <Handle type="target" position={Position.Left} />
-      <Handle type="source" position={Position.Right} />
+      {/* Target handle positioned over the left button */}
+      <Handle 
+        type="target" 
+        position={Position.Left} 
+        style={{ 
+          left: '23px', 
+          top: '24px', 
+          width: '24px', 
+          height: '24px', 
+          background: 'transparent', 
+          border: 'none',
+          zIndex: 10
+        }} 
+      />
+      {/* Source handle positioned over the right button */}
+      <Handle 
+        type="source" 
+        position={Position.Right} 
+        style={{ 
+          right: '23px', 
+          top: '24px', 
+          width: '24px', 
+          height: '24px', 
+          background: 'transparent', 
+          border: 'none',
+          zIndex: 10
+        }} 
+      />
       <div className="note flex w-full h-full select-none flex-col rounded-xl border border-border/50 bg-card/95 shadow-2xl backdrop-blur-sm">
       {/* Header */}
       <div className="note-header flex h-12 items-center justify-between rounded-t-xl border-b border-border/30 px-4">
-        {/* Window controls - left dot */}
+        {/* Input connection - left dot */}
         <Button
           variant="ghost"
           size="icon-sm"
-          className="note-dot h-3 w-3 rounded-full bg-foreground p-0 transition-all hover:bg-foreground/80"
-        />
+          className="note-dot h-3 w-3 rounded-full bg-foreground p-0 transition-all hover:bg-foreground/80 hover:scale-110 cursor-crosshair"
+          title="Input connection"
+        >
+          </Button>
 
-        {/* Connection dots - right side */}
+        Search generator
+
+        {/* Output connection - right side */}
         <Button
           variant="ghost"
           size="icon-sm"
-          className="note-dot h-3 w-3 rounded-full border-2 border-muted-foreground bg-transparent p-0 transition-all hover:border-muted-foreground/80 hover:bg-transparent"
+          className="note-dot h-3 w-3 rounded-full border-2 border-muted-foreground bg-transparent p-0 transition-all hover:border-muted-foreground/80 hover:bg-transparent hover:scale-110 cursor-crosshair"
+          title="Output connection"
         />
       </div>
 

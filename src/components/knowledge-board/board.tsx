@@ -159,13 +159,8 @@ export default function Board({ children }: { children: React.ReactNode }) {
                                 stroke: isTranscriptionEdge ? '#a855f7' : '#6366f1',
                                 strokeWidth: isTranscriptionEdge ? 3 : 2,
                                 strokeOpacity: isTranscriptionEdge ? 0.7 : 0.5
-                            },
-                            markerEnd: {
-                                type: 'arrowclosed',
-                                color: isTranscriptionEdge ? '#a855f7' : '#6366f1',
-                                width: 20,
-                                height: 20,
                             }
+                            // markerEnd removed - no arrowhead
                         };
                     })}
                     onNodesChange={onNodesChange}
