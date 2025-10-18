@@ -7,6 +7,7 @@ import { AppSidebar } from "@/components/app-sidebar"
 import { ThemeProvider } from "@/components/providers/theme-provider"
 import "./globals.css";
 import { ConvexClientProvider } from "@/components/providers/convex-client-provider";
+import { Toaster } from "@/components/ui/sonner";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -49,6 +50,7 @@ export default function RootLayout({
             </SidebarProvider>
           </ThemeProvider>
         </ConvexClientProvider>
+        <Toaster />
       </body>
     </html>
   );

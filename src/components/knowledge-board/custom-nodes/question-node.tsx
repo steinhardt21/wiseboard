@@ -4,6 +4,7 @@ import { useState, useRef, useEffect, memo, useCallback } from "react"
 import { NodeResizer, Handle, Position, type NodeProps, useReactFlow, Node } from "@xyflow/react"
 import { Textarea } from "@/components/ui/textarea"
 import { Button } from "@/components/ui/button"
+import { toast } from "sonner"
 
 function QuestionNodeComponent({ data, selected, id }: NodeProps) {
   const [content, setContent] = useState<string>(String(data?.label || `What is the capital of France?`))
@@ -57,6 +58,10 @@ function QuestionNodeComponent({ data, selected, id }: NodeProps) {
     if (!content.trim()) return
     
     setIsGenerating(true)
+    toast.loading("Analyzing your question...", {
+      description: "Finding relevant X posts"
+    })
+    
     try {
       const response = await fetch('/api/search-x', {
         method: 'POST',
@@ -71,14 +76,30 @@ function QuestionNodeComponent({ data, selected, id }: NodeProps) {
       
       // Create X nodes for each result
       if (data.results && Array.isArray(data.results)) {
+        const nodeCount = data.results.length
         data.results.forEach((result: { x_id: string }, index: number) => {
           createXNode(result.x_id, index)
         })
+        
+        // Show success toast
+        toast.dismiss() // Dismiss loading toast
+        if (nodeCount > 0) {
+          toast.success(`Found ${nodeCount} relevant post${nodeCount > 1 ? 's' : ''}`, {
+            description: "X nodes have been added to your knowledge board"
+          })
+        } else {
+          toast.info("No relevant posts found", {
+            description: "Try refining your question for better results"
+          })
+        }
       }
       
     } catch (error) {
       console.error('Error generating:', error)
-      // TODO: Show error message to user
+      toast.dismiss() // Dismiss loading toast
+      toast.error("Failed to generate X posts", {
+        description: "Please try again or check your connection"
+      })
     } finally {
       setIsGenerating(false)
     }
@@ -127,8 +148,7 @@ function QuestionNodeComponent({ data, selected, id }: NodeProps) {
         >
           </Button>
 
-        Search generator
-
+          Twitter Analyst
         {/* Output connection - right side */}
         <Button
           variant="ghost"
@@ -143,7 +163,8 @@ function QuestionNodeComponent({ data, selected, id }: NodeProps) {
         ref={textareaRef}
         value={content}
         onChange={(e) => setContent(e.target.value)}
-        className="note-content min-h-[200px] flex-1 resize-none overflow-hidden border-0 bg-transparent px-8 py-6 text-[15px] leading-relaxed text-foreground placeholder:text-muted-foreground focus-visible:ring-0"
+        disabled={isGenerating}
+        className="note-content min-h-[200px] flex-1 resize-none overflow-hidden border-0 bg-transparent px-8 py-6 text-[15px] leading-relaxed text-foreground placeholder:text-muted-foreground focus-visible:ring-0 disabled:opacity-50 disabled:cursor-not-allowed"
         placeholder="Type your note here..."
       />
 
