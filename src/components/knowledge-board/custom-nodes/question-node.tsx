@@ -1,13 +1,15 @@
 "use client"
 
-import { useState, useRef, useEffect, memo } from "react"
-import { NodeResizer, Handle, Position, type NodeProps } from "@xyflow/react"
+import { useState, useRef, useEffect, memo, useCallback } from "react"
+import { NodeResizer, Handle, Position, type NodeProps, useReactFlow, Node } from "@xyflow/react"
 import { Textarea } from "@/components/ui/textarea"
 import { Button } from "@/components/ui/button"
 
-function QuestionNodeComponent({ data, selected }: NodeProps) {
+function QuestionNodeComponent({ data, selected, id }: NodeProps) {
   const [content, setContent] = useState<string>(String(data?.label || `What is the capital of France?`))
+  const [isGenerating, setIsGenerating] = useState(false)
   const textareaRef = useRef<HTMLTextAreaElement>(null)
+  const { getNode, addNodes, addEdges } = useReactFlow()
 
   useEffect(() => {
     if (textareaRef.current) {
@@ -15,6 +17,63 @@ function QuestionNodeComponent({ data, selected }: NodeProps) {
       textareaRef.current.style.height = textareaRef.current.scrollHeight + "px"
     }
   }, [content])
+
+  const createXNode = useCallback((x_id: string, index: number) => {
+    const currentNode = getNode(id!)
+    const position = currentNode?.position || { x: 0, y: 0 }
+    
+    const newNode: Node = {
+      id: `x-${id}-${x_id}-${Date.now()}`,
+      type: 'x',
+      position: { 
+        x: position.x + 700, 
+        y: position.y + (index * 400) 
+      },
+      data: { x_id },
+    }
+
+    addNodes(newNode)
+    addEdges({ 
+      id: `edge-${id}-${newNode.id}`, 
+      source: id!, 
+      target: newNode.id 
+    })
+
+    return newNode.id
+  }, [id, addNodes, addEdges, getNode])
+
+  const handleGenerate = async () => {
+    if (!content.trim()) return
+    
+    setIsGenerating(true)
+    try {
+      const response = await fetch('/api/search-x', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ question: content }),
+      })
+
+      if (!response.ok) {
+        throw new Error('Failed to search X posts')
+      }
+
+      const { results } = await response.json()
+      console.log('Search results:', results)
+      
+      // Create X nodes for each result
+      results.forEach((result: { x_id: string }, index: number) => {
+        createXNode(result.x_id, index)
+      })
+      
+    } catch (error) {
+      console.error('Error generating:', error)
+      // TODO: Show error message to user
+    } finally {
+      setIsGenerating(false)
+    }
+  }
 
   return (
     <>
@@ -86,8 +145,10 @@ function QuestionNodeComponent({ data, selected }: NodeProps) {
           variant="ghost"
           size="sm"
           className="h-auto gap-2 p-0 text-muted-foreground hover:bg-transparent hover:text-foreground"
+          onClick={handleGenerate}
+          disabled={isGenerating || !content.trim()}
         >
-          <span>Generate</span>
+          <span>{isGenerating ? 'Generating...' : 'Generate'}</span>
           <svg width="12" height="12" viewBox="0 0 10 10" fill="none" xmlns="http://www.w3.org/2000/svg">
             <path
               d="M0.5 6.5H8.5C9.05228 6.5 9.5 6.05228 9.5 5.5V2.5C9.5 1.94772 9.05228 1.5 8.5 1.5H5.5M0.5 6.5L3 4M0.5 6.5L3 9"
