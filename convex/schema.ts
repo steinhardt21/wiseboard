@@ -8,4 +8,10 @@ export default defineSchema({
     x_id: v.string(),
     created_at: v.number(),
   }),
+  flow: defineTable({
+    nodes: v.any(),
+    edges: v.any(),
+    viewport: v.optional(v.any()),
+    updated_at: v.number(),
+  }),
 });

@@ -8,6 +8,7 @@
  * @module
  */
 
+import type * as flow from "../flow.js";
 import type * as x from "../x.js";
 
 import type {
@@ -25,6 +26,7 @@ import type {
  * ```
  */
 declare const fullApi: ApiFromModules<{
+  flow: typeof flow;
   x: typeof x;
 }>;
 declare const fullApiWithMounts: typeof fullApi;

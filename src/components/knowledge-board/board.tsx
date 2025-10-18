@@ -1,8 +1,11 @@
 "use client"
 
-import { useState, useCallback, DragEvent } from 'react';
+import { useState, useCallback, DragEvent, useEffect } from 'react';
 import { ReactFlow, applyNodeChanges, applyEdgeChanges, addEdge, ColorMode, Background, Controls, BackgroundVariant, ReactFlowProvider, ReactFlowInstance, MiniMap, getConnectedEdges, getIncomers, getOutgoers } from '@xyflow/react';
 import { useTheme } from 'next-themes';
+import { useMutation, useQuery } from 'convex/react';
+import { api } from '../../../convex/_generated/api';
+import { toast } from 'sonner';
 
 import '@xyflow/react/dist/style.css';
 import { useMounted } from '@/hooks/use-mounted';
@@ -41,6 +44,11 @@ export default function Board({ children }: { children: React.ReactNode }) {
     > | null>(null);
     const [enableEdgeAnimations, setEnableEdgeAnimations] = useState(true);
     const [isDragging, setIsDragging] = useState(false);
+    
+    // Convex hooks
+    const saveFlow = useMutation(api.flow.saveFlow);
+    const flowData = useQuery(api.flow.getFlow);
+    const [isRestored, setIsRestored] = useState(false);
 
     const onNodesChange = useCallback(
         (changes) => {
@@ -83,6 +91,65 @@ export default function Board({ children }: { children: React.ReactNode }) {
         },
         [nodes, edges]
     );
+
+    // Auto-restore flow on mount
+    useEffect(() => {
+        if (flowData && !isRestored && rfInstance) {
+            if (flowData.nodes) setNodes(flowData.nodes);
+            if (flowData.edges) setEdges(flowData.edges);
+            if (flowData.viewport) rfInstance.setViewport(flowData.viewport);
+            setIsRestored(true);
+        }
+    }, [flowData, isRestored, rfInstance]);
+
+    // Auto-save on changes (debounced)
+    useEffect(() => {
+        if (!isRestored || !rfInstance) return;
+        
+        const timeoutId = setTimeout(() => {
+            const flow = rfInstance.toObject();
+            saveFlow({
+                nodes: flow.nodes,
+                edges: flow.edges,
+                viewport: flow.viewport,
+            });
+        }, 1000); // Debounce by 1 second
+        
+        return () => clearTimeout(timeoutId);
+    }, [nodes, edges, isRestored, rfInstance, saveFlow]);
+
+    // Handle manual save event
+    useEffect(() => {
+        const handleManualSave = async () => {
+            if (!rfInstance) return;
+            
+            const flow = rfInstance.toObject();
+            await saveFlow({
+                nodes: flow.nodes,
+                edges: flow.edges,
+                viewport: flow.viewport,
+            });
+            
+            toast.success('Flow saved!', {
+                description: 'Your work has been saved successfully.'
+            });
+        };
+
+        window.addEventListener('manual-save', handleManualSave);
+        return () => window.removeEventListener('manual-save', handleManualSave);
+    }, [rfInstance, saveFlow]);
+
+    // Handle share event
+    useEffect(() => {
+        const handleShare = () => {
+            toast.success('Link copied!', {
+                description: 'Share this link to collaborate with others.'
+            });
+        };
+
+        window.addEventListener('share-flow', handleShare);
+        return () => window.removeEventListener('share-flow', handleShare);
+    }, []);
 
     const onDragOver = useCallback((event: DragEvent) => {
         event.preventDefault();
