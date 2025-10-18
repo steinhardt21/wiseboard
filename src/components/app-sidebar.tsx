@@ -17,14 +17,14 @@ import { SaveShareButtons } from "./save-share-buttons"
 export function AppSidebar() {
     return (
         <Sidebar collapsible="icon">
-            <SidebarHeader className="p-4">
+            <SidebarHeader className="p-4 group-data-[collapsible=icon]:p-2">
                 <SaveShareButtons />
             </SidebarHeader>
             <Separator />
             <SidebarContent>
                 
                 <SidebarGroup>
-                    <SidebarGroupLabel>Nodes</SidebarGroupLabel>
+                    <SidebarGroupLabel className="group-data-[collapsible=icon]:sr-only">Nodes</SidebarGroupLabel>
                     <SidebarGroupContent>
                         <SidebarMenu>
                             <DraggableDigestNode />

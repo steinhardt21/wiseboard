@@ -42,25 +42,25 @@ export function SaveShareButtons() {
     };
 
     return (
-        <div className="flex gap-2">
+        <div className="flex gap-2 group-data-[collapsible=icon]:flex-col group-data-[collapsible=icon]:gap-1">
             <Button 
                 onClick={handleSave}
                 size="sm"
-                className="flex-1 gap-2"
+                className="flex-1 gap-2 group-data-[collapsible=icon]:w-8 group-data-[collapsible=icon]:h-8 group-data-[collapsible=icon]:p-0 group-data-[collapsible=icon]:flex-none"
                 variant="default"
             >
-                <Save className="h-4 w-4" />
-                <span className="group-data-[collapsible=icon]:hidden">Save</span>
+                <Save className="h-4 w-4 group-data-[collapsible=icon]:h-4 group-data-[collapsible=icon]:w-4" />
+                <span className="group-data-[collapsible=icon]:sr-only">Save</span>
             </Button>
             <Button 
                 onClick={handleShare}
                 size="sm"
-                className="flex-1 gap-2"
+                className="flex-1 gap-2 group-data-[collapsible=icon]:w-8 group-data-[collapsible=icon]:h-8 group-data-[collapsible=icon]:p-0 group-data-[collapsible=icon]:flex-none"
                 variant="outline"
                 disabled={isSharing}
             >
-                <Share2 className="h-4 w-4" />
-                <span className="group-data-[collapsible=icon]:hidden">
+                <Share2 className="h-4 w-4 group-data-[collapsible=icon]:h-4 group-data-[collapsible=icon]:w-4" />
+                <span className="group-data-[collapsible=icon]:sr-only">
                     {isSharing ? 'Sharing...' : 'Share'}
                 </span>
             </Button>
