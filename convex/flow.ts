@@ -48,3 +48,43 @@ export const getFlow = query({
     },
 });
 
+export const generateShareLink = mutation({
+    args: {},
+    handler: async (ctx) => {
+        // Get the most recent flow
+        const existingFlow = await ctx.db
+            .query('flow')
+            .order('desc')
+            .first();
+        
+        if (!existingFlow) {
+            throw new Error('No flow to share');
+        }
+
+        // Generate a unique share ID if it doesn't exist
+        const shareId = existingFlow.share_id || crypto.randomUUID();
+        
+        // Update the flow with the share ID
+        await ctx.db.patch(existingFlow._id, {
+            share_id: shareId,
+        });
+        
+        return shareId;
+    },
+});
+
+export const getFlowByShareId = query({
+    args: {
+        share_id: v.string(),
+    },
+    handler: async (ctx, args) => {
+        // Get flow by share ID
+        const flow = await ctx.db
+            .query('flow')
+            .withIndex('by_share_id', (q) => q.eq('share_id', args.share_id))
+            .first();
+        
+        return flow;
+    },
+});
+

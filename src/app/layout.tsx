@@ -2,8 +2,6 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 
 
-import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar"
-import { AppSidebar } from "@/components/app-sidebar"
 import { ThemeProvider } from "@/components/providers/theme-provider"
 import "./globals.css";
 import { ConvexClientProvider } from "@/components/providers/convex-client-provider";
@@ -42,12 +40,7 @@ export default function RootLayout({
             enableSystem
             disableTransitionOnChange
           >
-            <SidebarProvider>
-              <AppSidebar />
-              <main>
-                {children}
-              </main>
-            </SidebarProvider>
+            {children}
           </ThemeProvider>
         </ConvexClientProvider>
         <Toaster />

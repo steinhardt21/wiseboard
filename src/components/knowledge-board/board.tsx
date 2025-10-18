@@ -139,17 +139,6 @@ export default function Board({ children }: { children: React.ReactNode }) {
         return () => window.removeEventListener('manual-save', handleManualSave);
     }, [rfInstance, saveFlow]);
 
-    // Handle share event
-    useEffect(() => {
-        const handleShare = () => {
-            toast.success('Link copied!', {
-                description: 'Share this link to collaborate with others.'
-            });
-        };
-
-        window.addEventListener('share-flow', handleShare);
-        return () => window.removeEventListener('share-flow', handleShare);
-    }, []);
 
     const onDragOver = useCallback((event: DragEvent) => {
         event.preventDefault();

@@ -13,5 +13,6 @@ export default defineSchema({
     edges: v.any(),
     viewport: v.optional(v.any()),
     updated_at: v.number(),
-  }),
+    share_id: v.optional(v.string()),
+  }).index("by_share_id", ["share_id"]),
 });
