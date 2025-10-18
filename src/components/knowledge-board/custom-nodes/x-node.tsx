@@ -10,8 +10,8 @@ export function XNode({ data }: { data: { x_id: string } }) {
                 type="target" 
                 position={Position.Left} 
                 style={{ 
-                    left: '4%', 
-                    top: '10%', 
+                    left: '10px', 
+                    top: '45px', 
                     width: '24px', 
                     height: '24px', 
                     background: 'transparent',
@@ -24,8 +24,8 @@ export function XNode({ data }: { data: { x_id: string } }) {
                 type="source" 
                 position={Position.Right} 
                 style={{ 
-                    right: '4%', 
-                    top: '10%', 
+                    right: '10px', 
+                    top: '45px', 
                     width: '34px', 
                     height: '24px', 
                     background: 'transparent', 
